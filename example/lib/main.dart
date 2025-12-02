@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:scratch_card/scratch_card.dart';
+import 'package:scratch_card_flutter/scratch_card.dart';
 
 void main() => runApp(const ExampleApp());
 

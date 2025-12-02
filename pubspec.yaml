@@ -1,6 +1,6 @@
 name: scratch_card_flutter
-description: "A Flutter package to create scratch card effect."
-version: 1.0.0+2
+description: "Interactive scratch-card widget for Flutter — reveal hidden content with touch, configurable brush size, cover color, and auto-reveal threshold."
+version: 1.0.1+0
 repository: https://github.com/japanshah17/scratch_card_flutter.git
 
 environment:

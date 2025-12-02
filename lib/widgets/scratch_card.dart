@@ -1,15 +1,40 @@
 import 'package:flutter/material.dart';
 
+/// Callback invoked when the scratch area is fully revealed.
+///
+/// This is called after the widget detects that the scratched
+/// percentage meets or exceeds [ScratchCard.revealThreshold].
 typedef RevealCallback = void Function();
 
+/// A widget that provides a scratch-card (eraser) effect over [child].
+///
+/// Place any widget under the scratch layer via [child]; users can
+/// scratch the cover using touch/pointer input. The widget supports
+/// configurable [brushSize], [coverColor], and automatic reveal when the
+/// scratched area exceeds [revealThreshold].
 class ScratchCard extends StatefulWidget {
+  /// The content beneath the scratch layer that will be revealed.
   final Widget child; // The content revealed beneath the scratch layer
+
+  /// Diameter of the eraser/brush in logical pixels. Defaults to 40.0.
   final double brushSize;
+
+  /// The color of the cover layer that will be scratched away.
   final Color coverColor;
+
+  /// Fraction (0.0 - 1.0) of area that must be scratched to auto-reveal.
   final double revealThreshold; // fraction (0..1) to auto-reveal
+
+  /// Optional callback invoked when the card becomes fully revealed.
   final RevealCallback? onRevealed;
+
+  /// Grid cell size used for estimating percent scratched (internal).
   final double gridCellSize; // coarse grid cell size used to estimate percent
 
+  /// Creates a [ScratchCard].
+  ///
+  /// [child] must not be null. [brushSize] controls how large each scratch
+  /// stroke is, and [revealThreshold] (0..1) sets the auto-reveal threshold.
   const ScratchCard({
     super.key,
     required this.child,
@@ -21,7 +46,7 @@ class ScratchCard extends StatefulWidget {
   });
 
   @override
-  _ScratchCardState createState() => _ScratchCardState();
+  State<ScratchCard> createState() => _ScratchCardState();
 }
 
 class _ScratchCardState extends State<ScratchCard>
@@ -141,7 +166,9 @@ class _ScratchCardState extends State<ScratchCard>
                     painter: _ScratchPainter(
                       points: _points,
                       brushSize: widget.brushSize,
-                      coverColor: widget.coverColor.withOpacity(coverOpacity),
+                      coverColor: widget.coverColor.withAlpha(
+                        (coverOpacity * 255).clamp(0, 255).toInt(),
+                      ),
                     ),
                     child: Container(),
                   ),
@@ -191,9 +218,11 @@ class _ScratchPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ScratchPainter old) {
-    return old.points != points ||
-        old.brushSize != brushSize ||
-        old.coverColor != coverColor;
+  bool shouldRepaint(covariant CustomPainter old) {
+    if (old is! _ScratchPainter) return true;
+    final other = old;
+    return other.points != points ||
+        other.brushSize != brushSize ||
+        other.coverColor != coverColor;
   }
 }
